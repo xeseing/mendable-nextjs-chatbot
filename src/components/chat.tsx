@@ -24,12 +24,28 @@ export default function Chat() {
   const share = searchParams.get("share");
   //@ts-ignore
   const lzstring = LZString;
+
+  const getInitialMessages = () => {
+    if (!share || !lzstring) {
+      return [];
+    }
+
+    try {
+      const decompressedShare =
+        lzstring.decompressFromEncodedURIComponent(share);
+      const parsedMessages = decompressedShare
+        ? JSON.parse(decompressedShare)
+        : [];
+
+      return Array.isArray(parsedMessages) ? parsedMessages : [];
+    } catch {
+      return [];
+    }
+  };
+
   const { messages, input, handleInputChange, handleSubmit, isLoading } =
     useChat({
-      initialMessages:
-        share && lzstring
-          ? JSON.parse(lzstring.decompressFromEncodedURIComponent(share))
-          : [],
+      initialMessages: getInitialMessages(),
     });
  
 
